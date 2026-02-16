@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArtReflect — Feel What You Can't Say</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Space+Mono:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg-deep: #0a0a0f;
+            --bg-surface: #12121a;
+            --text-primary: #f5f0e8;
+            --text-muted: #8a8590;
+            --accent-warm: #e85d4c;
+            --accent-cool: #4ecdc4;
+            --accent-violet: #9d4edd;
+            --accent-gold: #ffd93d;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+        
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        body {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        
+        /* App container */
+        .app {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Header */
+        .header {
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--glass-border);
+            backdrop-filter: blur(20px);
+            background: var(--glass);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-warm), var(--accent-violet));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 300;
+            letter-spacing: 0.1em;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+        
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.3s;
+            position: relative;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: var(--text-primary);
+        }
+        
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: var(--accent-warm);
+        }
+        
+        /* Main content */
+        .main {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+        
+        /* Screens */
+        .screen {
+            display: none;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .screen.active {
+            display: flex;
+        }
+        
+        /* Welcome Screen */
+        .welcome-screen {
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .welcome-content {
+            max-width: 700px;
+            z-index: 1;
+        }
+        
+        .welcome-title {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 300;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-cool) 50%, var(--accent-violet) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: titleReveal 1.5s ease-out;
+        }
+        
+        @keyframes titleReveal {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .welcome-subtitle {
+            font-size: 1.25rem;
+            font-style: italic;
+            color: var(--text-muted);
+            margin-bottom: 3rem;
+            animation: fadeIn 1s ease-out 0.3s both;
+        }
+        
+        .welcome-description {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 3rem;
+            line-height: 1.8;
+            animation: fadeIn 1s ease-out 0.5s both;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .cta-button {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            padding: 1.25rem 3rem;
+            background: transparent;
+            border: 1px solid var(--text-primary);
+            color: var(--text-primary);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: fadeIn 1s ease-out 0.7s both;
+        }
+        
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-warm), var(--accent-violet));
+            transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: -1;
+        }
+        
+        .cta-button:hover {
+            border-color: transparent;
+        }
+        
+        .cta-button:hover::before {
+            left: 0;
+        }
+        
+        /* Floating elements */
+        .floating-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: float 20s ease-in-out infinite;
+        }
+        
+        .shape-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--accent-warm);
+            top: -100px;
+            right: -100px;
+        }
+        
+        .shape-2 {
+            width: 300px;
+            height: 300px;
+            background: var(--accent-violet);
+            bottom: -50px;
+            left: -50px;
+            animation-delay: -5s;
+        }
+        
+        .shape-3 {
+            width: 200px;
+            height: 200px;
+            background: var(--accent-cool);
+            top: 50%;
+            left: 50%;
+            animation-delay: -10s;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(30px, -30px) scale(1.1); }
+            50% { transform: translate(-20px, 20px) scale(0.95); }
+            75% { transform: translate(20px, 10px) scale(1.05); }
+        }
+        
+        /* Settings Screen */
+        .settings-screen {
+            flex-direction: column;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+        
+        .settings-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .settings-title {
+            font-size: 2rem;
+            font-weight: 300;
+            margin-bottom: 0.5rem;
+        }
+        
+        .settings-subtitle {
+            color: var(--text-muted);
+            font-style: italic;
+        }
+        
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        .setting-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+        
+        .setting-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+        
+        .setting-card h3 {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+        
+        /* Color Palette Selector */
+        .palette-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        
+        .palette-option {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .palette-option:hover {
+            transform: scale(1.1);
+        }
+        
+        .palette-option.selected {
+            box-shadow: 0 0 0 3px var(--text-primary);
+        }
+        
+        .palette-option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .palette-warm::before { background: linear-gradient(135deg, #e85d4c, #ffd93d); }
+        .palette-cool::before { background: linear-gradient(135deg, #4ecdc4, #44a8b3); }
+        .palette-violet::before { background: linear-gradient(135deg, #9d4edd, #e040fb); }
+        .palette-earth::before { background: linear-gradient(135deg, #8b7355, #c4a77d); }
+        .palette-mono::before { background: linear-gradient(135deg, #333, #888); }
+        .palette-sunset::before { background: linear-gradient(135deg, #ff6b6b, #feca57, #ff9ff3); }
+        
+        /* Sound Options */
+        .sound-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .sound-option {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .sound-option:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .sound-option.selected {
+            border-color: var(--accent-cool);
+            background: rgba(78, 205, 196, 0.1);
+        }
+        
+        .sound-icon {
+            font-size: 1.5rem;
+        }
+        
+        .sound-info {
+            flex: 1;
+        }
+        
+        .sound-name {
+            font-weight: 600;
+        }
+        
+        .sound-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        
+        /* Output Mode Options */
+        .output-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+        
+        .output-option {
+            padding: 1.25rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        
+        .output-option:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .output-option.selected {
+            border-color: var(--accent-violet);
+            background: rgba(157, 78, 221, 0.1);
+        }
+        
+        .output-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .output-name {
+            font-size: 0.9rem;
+        }
+        
+        /* Start Button */
+        .start-section {
+            text-align: center;
+            margin-top: 3rem;
+            padding-bottom: 2rem;
+        }
+        
+        .start-button {
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            padding: 1.5rem 4rem;
+            background: linear-gradient(135deg, var(--accent-warm), var(--accent-violet));
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 50px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .start-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 40px rgba(232, 93, 76, 0.3);
+        }
+        
+        /* Experience Screen */
+        .experience-screen {
+            position: relative;
+            flex-direction: column;
+        }
+        
+        .experience-layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        /* Camera Section */
+        .camera-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        .camera-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 4/3;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            background: #1a1a2e;
+        }
+        
+        /* Simulated Face Canvas */
+        #simFaceCanvas {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .camera-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--text-muted);
+            margin-top: 1rem;
+        }
+        
+        /* Emotion Selector */
+        .emotion-selector-container {
+            width: 100%;
+            max-width: 400px;
+            margin-top: 1.5rem;
+        }
+        
+        .emotion-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+        }
+        
+        .emotion-btn {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.65rem;
+            padding: 0.6rem 0.4rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .emotion-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+        
+        .emotion-btn.active {
+            background: var(--accent-violet);
+            border-color: var(--accent-violet);
+            box-shadow: 0 4px 15px rgba(157, 78, 221, 0.3);
+        }
+        
+        .intensity-control {
+            margin-top: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .intensity-control label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+        
+        .intensity-control input[type="range"] {
+            flex: 1;
+            accent-color: var(--accent-cool);
+        }
+        
+        /* Emotion Display */
+        .emotion-display {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+        
+        .current-emotion {
+            font-size: 1.5rem;
+            font-weight: 300;
+            margin-bottom: 0.5rem;
+            text-transform: capitalize;
+        }
+        
+        .emotion-intensity {
+            display: flex;
+            gap: 4px;
+            justify-content: center;
+        }
+        
+        .intensity-bar {
+            width: 4px;
+            height: 20px;
+            background: var(--glass-border);
+            border-radius: 2px;
+            transition: background 0.3s, height 0.3s;
+        }
+        
+        .intensity-bar.active {
+            background: var(--accent-cool);
+        }
+        
+        /* Art Output Section */
+        .art-section {
+            flex: 1.2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #artCanvas {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        
+        .art-word {
+            position: absolute;
+            font-size: clamp(3rem, 10vw, 8rem);
+            font-weight: 300;
+            font-style: italic;
+            opacity: 0;
+            transition: opacity 0.8s, transform 0.8s;
+            text-shadow: 0 0 60px currentColor;
+            z-index: 5;
+            pointer-events: none;
+        }
+        
+        .art-word.visible {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+        
+        /* Controls Bar */
+        .controls-bar {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            padding: 1rem 2rem;
+            background: var(--glass);
+            border-top: 1px solid var(--glass-border);
+        }
+        
+        .control-btn {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            cursor: pointer;
+            border-radius: 25px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .control-btn.active {
+            background: var(--accent-violet);
+            border-color: var(--accent-violet);
+        }
+        
+        /* About Screen */
+        .about-screen {
+            flex-direction: column;
+            align-items: center;
+            padding: 3rem 2rem;
+            overflow-y: auto;
+        }
+        
+        .about-content {
+            max-width: 800px;
+        }
+        
+        .about-section {
+            margin-bottom: 3rem;
+        }
+        
+        .about-section h2 {
+            font-size: 1.75rem;
+            font-weight: 300;
+            margin-bottom: 1.5rem;
+            color: var(--accent-cool);
+        }
+        
+        .about-section p {
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            line-height: 1.8;
+        }
+        
+        .emotion-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .emotion-card {
+            padding: 1.5rem;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .emotion-card-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .emotion-card-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .emotion-card-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        
+        /* Loading State */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-deep);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s;
+        }
+        
+        .loading-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 2px solid var(--glass-border);
+            border-top-color: var(--accent-cool);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1.5rem;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        
+        /* Responsive */
+        @media (max-width: 900px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .experience-layout {
+                flex-direction: column;
+            }
+            
+            .camera-section, .art-section {
+                flex: none;
+                height: 50%;
+            }
+            
+            .camera-section {
+                padding: 1rem;
+            }
+            
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .emotion-selector {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        /* Scanning line effect */
+        .scan-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-cool), transparent);
+            animation: scan 3s ease-in-out infinite;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+        
+        @keyframes scan {
+            0%, 100% { top: 0; opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { top: 100%; opacity: 0; }
+        }
+        
+        /* Detection points animation */
+        .detection-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Preparing your emotional journey...</div>
+    </div>
+    
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">◐</div>
+                <span class="logo-text">ArtReflect</span>
+            </div>
+            <nav class="nav-links">
+                <a class="nav-link active" data-screen="welcome">Home</a>
+                <a class="nav-link" data-screen="settings">Customize</a>
+                <a class="nav-link" data-screen="experience">Experience</a>
+                <a class="nav-link" data-screen="about">About</a>
+            </nav>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Welcome Screen -->
+            <section class="screen welcome-screen active" id="welcomeScreen">
+                <div class="floating-shapes">
+                    <div class="shape shape-1"></div>
+                    <div class="shape shape-2"></div>
+                    <div class="shape shape-3"></div>
+                </div>
+                <div class="welcome-content">
+                    <h1 class="welcome-title">Feel What You<br>Can't Say</h1>
+                    <p class="welcome-subtitle">Transform invisible emotions into visible art</p>
+                    <p class="welcome-description">
+                        Remember that moment at the museum when a painting moved you so deeply, 
+                        but words couldn't capture what you felt? ArtReflect reads the micro-expressions 
+                        you don't even notice — the subtle shifts in your face that reveal your true 
+                        emotional response — and transforms them into colors, sounds, and visual poetry.
+                    </p>
+                    <button class="cta-button" onclick="navigateTo('settings')">
+                        Begin Your Journey
+                    </button>
+                </div>
+            </section>
+            
+            <!-- Settings Screen -->
+            <section class="screen settings-screen" id="settingsScreen">
+                <div class="settings-header">
+                    <h2 class="settings-title">Customize Your Experience</h2>
+                    <p class="settings-subtitle">How would you like your emotions to be expressed?</p>
+                </div>
+                
+                <div class="settings-grid">
+                    <!-- Color Palette -->
+                    <div class="setting-card">
+                        <h3>🎨 Color Palette</h3>
+                        <div class="palette-options">
+                            <div class="palette-option palette-warm selected" data-palette="warm" title="Warm"></div>
+                            <div class="palette-option palette-cool" data-palette="cool" title="Cool"></div>
+                            <div class="palette-option palette-violet" data-palette="violet" title="Violet"></div>
+                            <div class="palette-option palette-earth" data-palette="earth" title="Earth"></div>
+                            <div class="palette-option palette-mono" data-palette="mono" title="Monochrome"></div>
+                            <div class="palette-option palette-sunset" data-palette="sunset" title="Sunset"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Sound Mode -->
+                    <div class="setting-card">
+                        <h3>🔊 Sound Expression</h3>
+                        <div class="sound-options">
+                            <div class="sound-option selected" data-sound="ambient">
+                                <span class="sound-icon">🌊</span>
+                                <div class="sound-info">
+                                    <div class="sound-name">Ambient Tones</div>
+                                    <div class="sound-desc">Soft, evolving soundscapes</div>
+                                </div>
+                            </div>
+                            <div class="sound-option" data-sound="musical">
+                                <span class="sound-icon">🎵</span>
+                                <div class="sound-info">
+                                    <div class="sound-name">Musical Notes</div>
+                                    <div class="sound-desc">Piano keys & harmonies</div>
+                                </div>
+                            </div>
+                            <div class="sound-option" data-sound="nature">
+                                <span class="sound-icon">🌿</span>
+                                <div class="sound-info">
+                                    <div class="sound-name">Nature Sounds</div>
+                                    <div class="sound-desc">Rain, wind, birdsong</div>
+                                </div>
+                            </div>
+                            <div class="sound-option" data-sound="silent">
+                                <span class="sound-icon">🤫</span>
+                                <div class="sound-info">
+                                    <div class="sound-name">Silent</div>
+                                    <div class="sound-desc">Visual only experience</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Output Mode -->
+                    <div class="setting-card">
+                        <h3>✨ Visual Output</h3>
+                        <div class="output-options">
+                            <div class="output-option selected" data-output="particles">
+                                <div class="output-icon">✦</div>
+                                <div class="output-name">Particles</div>
+                            </div>
+                            <div class="output-option" data-output="waves">
+                                <div class="output-icon">〰</div>
+                                <div class="output-name">Waves</div>
+                            </div>
+                            <div class="output-option" data-output="geometric">
+                                <div class="output-icon">◇</div>
+                                <div class="output-name">Geometric</div>
+                            </div>
+                            <div class="output-option" data-output="organic">
+                                <div class="output-icon">❀</div>
+                                <div class="output-name">Organic</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Word Expression -->
+                    <div class="setting-card">
+                        <h3>💬 Word Expression</h3>
+                        <div class="output-options">
+                            <div class="output-option selected" data-word="poetic">
+                                <div class="output-icon">🪶</div>
+                                <div class="output-name">Poetic</div>
+                            </div>
+                            <div class="output-option" data-word="simple">
+                                <div class="output-icon">•</div>
+                                <div class="output-name">Simple</div>
+                            </div>
+                            <div class="output-option" data-word="powerful">
+                                <div class="output-icon">⚡</div>
+                                <div class="output-name">Powerful</div>
+                            </div>
+                            <div class="output-option" data-word="none">
+                                <div class="output-icon">∅</div>
+                                <div class="output-name">None</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="start-section">
+                    <button class="start-button" onclick="startExperience()">
+                        Start Experience
+                    </button>
+                </div>
+            </section>
+            
+            <!-- Experience Screen -->
+            <section class="screen experience-screen" id="experienceScreen">
+                <div class="experience-layout">
+                    <div class="camera-section">
+                        <div class="camera-container" id="cameraContainer">
+                            <canvas id="simFaceCanvas"></canvas>
+                            <div class="scan-line"></div>
+                            <div class="detection-overlay" id="detectionOverlay"></div>
+                        </div>
+                        
+                        <div class="camera-label">Analyzing micro-expressions...</div>
+                        
+                        <div class="emotion-selector-container">
+                            <div class="emotion-selector">
+                                <button class="emotion-btn active" data-emotion="joy" onclick="setEmotion('joy')">😊 Joy</button>
+                                <button class="emotion-btn" data-emotion="sadness" onclick="setEmotion('sadness')">😢 Sad</button>
+                                <button class="emotion-btn" data-emotion="surprise" onclick="setEmotion('surprise')">😮 Surprise</button>
+                                <button class="emotion-btn" data-emotion="anger" onclick="setEmotion('anger')">😤 Anger</button>
+                                <button class="emotion-btn" data-emotion="fear" onclick="setEmotion('fear')">😨 Fear</button>
+                                <button class="emotion-btn" data-emotion="peace" onclick="setEmotion('peace')">😌 Peace</button>
+                                <button class="emotion-btn" data-emotion="contempt" onclick="setEmotion('contempt')">😏 Contempt</button>
+                                <button class="emotion-btn" data-emotion="disgust" onclick="setEmotion('disgust')">🤢 Disgust</button>
+                                <button class="emotion-btn" data-emotion="neutral" onclick="setEmotion('neutral')">😐 Neutral</button>
+                            </div>
+                            <div class="intensity-control">
+                                <label>Intensity</label>
+                                <input type="range" id="intensitySlider" min="20" max="100" value="75" oninput="setIntensity(this.value)">
+                            </div>
+                        </div>
+                        
+                        <div class="emotion-display">
+                            <div class="current-emotion" id="currentEmotion">Joy</div>
+                            <div class="emotion-intensity" id="emotionIntensity">
+                                <div class="intensity-bar active"></div>
+                                <div class="intensity-bar active"></div>
+                                <div class="intensity-bar active"></div>
+                                <div class="intensity-bar active"></div>
+                                <div class="intensity-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="art-section" id="artSection">
+                        <canvas id="artCanvas"></canvas>
+                        <div class="art-word" id="artWord"></div>
+                    </div>
+                </div>
+                
+                <div class="controls-bar">
+                    <button class="control-btn" id="pauseBtn" onclick="togglePause()">
+                        <span>⏸</span> Pause
+                    </button>
+                    <button class="control-btn" onclick="captureSnapshot()">
+                        <span>📸</span> Capture
+                    </button>
+                    <button class="control-btn" id="soundToggle" onclick="toggleSound()">
+                        <span>🔊</span> Sound
+                    </button>
+                    <button class="control-btn" id="autoBtn" onclick="toggleAuto()">
+                        <span>🔄</span> Auto
+                    </button>
+                    <button class="control-btn" onclick="navigateTo('settings')">
+                        <span>⚙</span> Settings
+                    </button>
+                </div>
+            </section>
+            
+            <!-- About Screen -->
+            <section class="screen about-screen" id="aboutScreen">
+                <div class="about-content">
+                    <div class="about-section">
+                        <h2>The Story Behind ArtReflect</h2>
+                        <p>
+                            This project was born from a moment at the Basel Art Museum. Standing before a painting, 
+                            I felt something profound — a connection so deep it seemed to bypass words entirely. 
+                            But when I tried to write about it later, the box remained empty. The feeling had 
+                            been real, intense, transformative... and completely indescribable.
+                        </p>
+                        <p>
+                            That's when I wondered: what if technology could help us notice these tiny emotions? 
+                            The ones that flash across our faces in microseconds, too quick for us to catch, 
+                            yet powerful enough to change us?
+                        </p>
+                    </div>
+                    
+                    <div class="about-section">
+                        <h2>How It Works</h2>
+                        <p>
+                            ArtReflect uses facial landmark detection to read the subtle movements in your face — 
+                            the micro-expressions that reveal emotion before conscious thought catches up. 
+                            A slight lift of the eyebrow, a tension in the jaw, the way your eyes soften or narrow.
+                        </p>
+                        <p>
+                            These signals are translated in real-time into visual art: flowing particles, 
+                            shifting colors, and evocative words that give form to the formless. 
+                            Sound accompanies the visuals, creating a complete sensory experience of your 
+                            emotional landscape.
+                        </p>
+                    </div>
+                    
+                    <div class="about-section">
+                        <h2>The Emotions We Detect</h2>
+                        <div class="emotion-grid">
+                            <div class="emotion-card">
+                                <div class="emotion-card-icon">😊</div>
+                                <div class="emotion-card-name">Joy</div>
+                                <div class="emotion-card-desc">Raised cheeks, smile lines</div>
+                            </div>
+                            <div class="emotion-card">
+                                <div class="emotion-card-icon">😢</div>
+                                <div class="emotion-card-name">Sadness</div>
+                                <div class="emotion-card-desc">Lowered brows, drooped lips</div>
+                            </div>
+                            <div class="emotion-card">
+                                <div class="emotion-card-icon">😮</div>
+                                <div class="emotion-card-name">Surprise</div>
+                                <div class="emotion-card-desc">Raised brows, wide eyes</div>
+                            </div>
+                            <div class="emotion-card">
+                                <div class="emotion-card-icon">😤</div>
+                                <div class="emotion-card-name">Anger</div>
+                                <div class="emotion-card-desc">Furrowed brow, tense jaw</div>
+                            </div>
+                            <div class="emotion-card">
+                                <div class="emotion-card-icon">😨</div>
+                                <div class="emotion-card-name">Fear</div>
+                                <div class="emotion-card-desc">Wide eyes, raised brows</div>
+                            </div>
+                            <div class="emotion-card">
+                                <div class="emotion-card-icon">😌</div>
+                                <div class="emotion-card-name">Peace</div>
+                                <div class="emotion-card-desc">Relaxed features, soft gaze</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="about-section">
+                        <h2>Privacy First</h2>
+                        <p>
+                            Your video never leaves your device. All emotion detection happens locally 
+                            in your browser. We don't store, transmit, or analyze your facial data 
+                            on any server. Your emotional journey is yours alone.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <script>
+        // ═══════════════════════════════════════════════════════════════
+        // ARTREFLECT - EMOTION VISUALIZATION APPLICATION
+        // Complete Simulation Version
+        // ═══════════════════════════════════════════════════════════════
+        
+        // App State
+        const state = {
+            currentScreen: 'welcome',
+            settings: {
+                palette: 'warm',
+                sound: 'ambient',
+                output: 'particles',
+                word: 'poetic'
+            },
+            isRunning: false,
+            isPaused: false,
+            soundEnabled: true,
+            autoMode: false,
+            currentEmotion: 'joy',
+            targetEmotion: 'joy',
+            emotionIntensity: 0.75,
+            targetIntensity: 0.75,
+            particles: [],
+            audioContext: null,
+            oscillators: [],
+            faceAnimation: {
+                time: 0,
+                landmarks: [],
+                transitionProgress: 1
+            }
+        };
+        
+        // Color Palettes
+        const palettes = {
+            warm: {
+                joy: ['#ff6b6b', '#ffd93d', '#ff8c42'],
+                sadness: ['#4a4e69', '#9a8c98', '#c9ada7'],
+                surprise: ['#ffd93d', '#ff6b6b', '#f72585'],
+                anger: ['#d00000', '#e85d04', '#ff5400'],
+                fear: ['#7b2cbf', '#5a189a', '#3c096c'],
+                disgust: ['#588157', '#3a5a40', '#344e41'],
+                neutral: ['#adb5bd', '#6c757d', '#495057'],
+                contempt: ['#9d4edd', '#7b2cbf', '#5a189a'],
+                peace: ['#ffd93d', '#f4a261', '#e9c46a']
+            },
+            cool: {
+                joy: ['#4ecdc4', '#45b7d1', '#96e6a1'],
+                sadness: ['#1a535c', '#4ecdc4', '#3d5a80'],
+                surprise: ['#00f5d4', '#00bbf9', '#9b5de5'],
+                anger: ['#f72585', '#7209b7', '#3a0ca3'],
+                fear: ['#3a0ca3', '#4361ee', '#4cc9f0'],
+                disgust: ['#2d6a4f', '#40916c', '#52b788'],
+                neutral: ['#4cc9f0', '#4895ef', '#4361ee'],
+                contempt: ['#7209b7', '#560bad', '#480ca8'],
+                peace: ['#4ecdc4', '#96e6a1', '#b5e48c']
+            },
+            violet: {
+                joy: ['#e040fb', '#ea80fc', '#f8bbd0'],
+                sadness: ['#4a148c', '#6a1b9a', '#7b1fa2'],
+                surprise: ['#ff4081', '#f50057', '#c51162'],
+                anger: ['#d50000', '#ff1744', '#ff5252'],
+                fear: ['#311b92', '#4527a0', '#512da8'],
+                disgust: ['#1b5e20', '#2e7d32', '#388e3c'],
+                neutral: ['#9575cd', '#7e57c2', '#673ab7'],
+                contempt: ['#8e24aa', '#7b1fa2', '#6a1b9a'],
+                peace: ['#ce93d8', '#ba68c8', '#ab47bc']
+            },
+            earth: {
+                joy: ['#c4a77d', '#d4a373', '#e9c46a'],
+                sadness: ['#5c4033', '#6b4423', '#7a4f2f'],
+                surprise: ['#dda15e', '#bc6c25', '#9c6644'],
+                anger: ['#9c4a3d', '#8b3a30', '#7a2a20'],
+                fear: ['#3d405b', '#2b2d42', '#1a1b26'],
+                disgust: ['#283618', '#3a5a40', '#4a7c59'],
+                neutral: ['#8b7355', '#a68a64', '#c4a77d'],
+                contempt: ['#6b4423', '#5c4033', '#4a3728'],
+                peace: ['#e9c46a', '#f4d35e', '#fae588']
+            },
+            mono: {
+                joy: ['#ffffff', '#e0e0e0', '#c0c0c0'],
+                sadness: ['#404040', '#333333', '#262626'],
+                surprise: ['#ffffff', '#f0f0f0', '#e0e0e0'],
+                anger: ['#1a1a1a', '#0d0d0d', '#000000'],
+                fear: ['#262626', '#1a1a1a', '#0d0d0d'],
+                disgust: ['#4d4d4d', '#404040', '#333333'],
+                neutral: ['#808080', '#737373', '#666666'],
+                contempt: ['#595959', '#4d4d4d', '#404040'],
+                peace: ['#f0f0f0', '#e6e6e6', '#d9d9d9']
+            },
+            sunset: {
+                joy: ['#ff9ff3', '#feca57', '#ff6b6b'],
+                sadness: ['#576574', '#8395a7', '#c8d6e5'],
+                surprise: ['#ff9ff3', '#f368e0', '#ee5a24'],
+                anger: ['#ee5a24', '#ff3838', '#ff4757'],
+                fear: ['#5f27cd', '#341f97', '#2c2c54'],
+                disgust: ['#10ac84', '#1dd1a1', '#7bed9f'],
+                neutral: ['#feca57', '#ff9f43', '#ee5a24'],
+                contempt: ['#9c88ff', '#8c7ae6', '#7d5fff'],
+                peace: ['#ffeaa7', '#fdcb6e', '#f9ca24']
+            }
+        };
+        
+        // Emotion Words
+        const emotionWords = {
+            poetic: {
+                joy: ['radiance', 'effervescence', 'luminosity', 'bloom', 'cascade'],
+                sadness: ['twilight', 'whisper', 'solitude', 'yearning', 'mist'],
+                surprise: ['wonder', 'awakening', 'revelation', 'epiphany', 'spark'],
+                anger: ['tempest', 'flame', 'surge', 'thunder', 'fierce'],
+                fear: ['shadow', 'tremor', 'abyss', 'uncertain', 'void'],
+                disgust: ['bitter', 'thorn', 'recoil', 'acrid', 'harsh'],
+                neutral: ['stillness', 'presence', 'breath', 'moment', 'calm'],
+                contempt: ['distance', 'frost', 'edge', 'disdain', 'cold'],
+                peace: ['serenity', 'harmony', 'grace', 'gentle', 'flow']
+            },
+            simple: {
+                joy: ['happy', 'glad', 'pleased', 'good', 'bright'],
+                sadness: ['sad', 'low', 'down', 'blue', 'quiet'],
+                surprise: ['wow', 'oh', 'whoa', 'huh', 'what'],
+                anger: ['mad', 'upset', 'hot', 'tense', 'firm'],
+                fear: ['scared', 'worried', 'nervous', 'uneasy', 'shaky'],
+                disgust: ['ugh', 'yuck', 'no', 'ew', 'bleh'],
+                neutral: ['okay', 'fine', 'still', 'calm', 'even'],
+                contempt: ['meh', 'whatever', 'hmph', 'cold', 'sharp'],
+                peace: ['calm', 'soft', 'easy', 'warm', 'rest']
+            },
+            powerful: {
+                joy: ['ALIVE', 'ELECTRIC', 'SOARING', 'BLAZING', 'UNSTOPPABLE'],
+                sadness: ['ACHING', 'HEAVY', 'DEEP', 'HOLLOW', 'DROWNING'],
+                surprise: ['SHATTERED', 'EXPLODED', 'AWAKENED', 'STRUCK', 'BLOWN'],
+                anger: ['RAGING', 'BURNING', 'FIERCE', 'VOLCANIC', 'ROARING'],
+                fear: ['FROZEN', 'GRIPPED', 'CONSUMED', 'PARALYZED', 'HAUNTED'],
+                disgust: ['REVOLTED', 'REPELLED', 'NAUSEATED', 'SICKENED', 'APPALLED'],
+                neutral: ['CENTERED', 'GROUNDED', 'BALANCED', 'STEADY', 'ANCHORED'],
+                contempt: ['SCORNFUL', 'DISMISSIVE', 'SUPERIOR', 'CUTTING', 'COLD'],
+                peace: ['TRANSCENDENT', 'INFINITE', 'BOUNDLESS', 'ETERNAL', 'COSMIC']
+            }
+        };
+        
+        // Face expression parameters for each emotion
+        const faceExpressions = {
+            joy: { 
+                eyebrowRaise: 0.1, eyebrowFurrow: 0, 
+                eyeOpenness: 1.1, 
+                mouthSmile: 0.8, mouthOpen: 0.2,
+                cheekRaise: 0.5
+            },
+            sadness: { 
+                eyebrowRaise: -0.2, eyebrowFurrow: 0.3, 
+                eyeOpenness: 0.8, 
+                mouthSmile: -0.4, mouthOpen: 0.1,
+                cheekRaise: -0.2
+            },
+            surprise: { 
+                eyebrowRaise: 0.6, eyebrowFurrow: 0, 
+                eyeOpenness: 1.5, 
+                mouthSmile: 0, mouthOpen: 0.7,
+                cheekRaise: 0
+            },
+            anger: { 
+                eyebrowRaise: -0.3, eyebrowFurrow: 0.8, 
+                eyeOpenness: 0.9, 
+                mouthSmile: -0.3, mouthOpen: 0.2,
+                cheekRaise: 0.2
+            },
+            fear: { 
+                eyebrowRaise: 0.5, eyebrowFurrow: 0.4, 
+                eyeOpenness: 1.4, 
+                mouthSmile: -0.2, mouthOpen: 0.4,
+                cheekRaise: -0.1
+            },
+            disgust: { 
+                eyebrowRaise: -0.1, eyebrowFurrow: 0.5, 
+                eyeOpenness: 0.7, 
+                mouthSmile: -0.5, mouthOpen: 0.1,
+                cheekRaise: 0.3
+            },
+            neutral: { 
+                eyebrowRaise: 0, eyebrowFurrow: 0, 
+                eyeOpenness: 1, 
+                mouthSmile: 0, mouthOpen: 0,
+                cheekRaise: 0
+            },
+            contempt: { 
+                eyebrowRaise: 0.1, eyebrowFurrow: 0.2, 
+                eyeOpenness: 0.9, 
+                mouthSmile: 0.2, mouthOpen: 0, // asymmetric handled in draw
+                cheekRaise: 0.1
+            },
+            peace: { 
+                eyebrowRaise: 0.05, eyebrowFurrow: 0, 
+                eyeOpenness: 0.85, 
+                mouthSmile: 0.3, mouthOpen: 0,
+                cheekRaise: 0.2
+            }
+        };
+        
+        // Current interpolated expression
+        let currentExpression = { ...faceExpressions.joy };
+        let targetExpression = { ...faceExpressions.joy };
+        
+        // ═══════════════════════════════════════════════════════════════
+        // NAVIGATION
+        // ═══════════════════════════════════════════════════════════════
+        
+        function navigateTo(screenId) {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.toggle('active', link.dataset.screen === screenId);
+            });
+            
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId + 'Screen').classList.add('active');
+            
+            state.currentScreen = screenId;
+        }
+        
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => navigateTo(link.dataset.screen));
+        });
+        
+        // ═══════════════════════════════════════════════════════════════
+        // SETTINGS
+        // ═══════════════════════════════════════════════════════════════
+        
+        document.querySelectorAll('.palette-option').forEach(option => {
+            option.addEventListener('click', () => {
+                document.querySelectorAll('.palette-option').forEach(o => o.classList.remove('selected'));
+                option.classList.add('selected');
+                state.settings.palette = option.dataset.palette;
+            });
+        });
+        
+        document.querySelectorAll('.sound-option').forEach(option => {
+            option.addEventListener('click', () => {
+                document.querySelectorAll('.sound-option').forEach(o => o.classList.remove('selected'));
+                option.classList.add('selected');
+                state.settings.sound = option.dataset.sound;
+            });
+        });
+        
+        document.querySelectorAll('.output-option[data-output]').forEach(option => {
+            option.addEventListener('click', () => {
+                document.querySelectorAll('.output-option[data-output]').forEach(o => o.classList.remove('selected'));
+                option.classList.add('selected');
+                state.settings.output = option.dataset.output;
+            });
+        });
+        
+        document.querySelectorAll('.output-option[data-word]').forEach(option => {
+            option.addEventListener('click', () => {
+                document.querySelectorAll('.output-option[data-word]').forEach(o => o.classList.remove('selected'));
+                option.classList.add('selected');
+                state.settings.word = option.dataset.word;
+            });
+        });
+        
+        // ═══════════════════════════════════════════════════════════════
+        // SIMULATED FACE DRAWING
+        // ═══════════════════════════════════════════════════════════════
+        
+        function drawSimulatedFace(canvas, expression, emotion, intensity) {
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            const cx = w / 2;
+            const cy = h / 2;
+            const time = Date.now() / 1000;
+            
+            // Get colors for current emotion
+            const colors = palettes[state.settings.palette][emotion] || palettes[state.settings.palette].neutral;
+            const primaryColor = colors[0];
+            const secondaryColor = colors[1];
+            
+            // Clear with gradient background
+            const bgGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, h * 0.7);
+            bgGrad.addColorStop(0, '#1a1a2e');
+            bgGrad.addColorStop(1, '#0f0f1a');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, w, h);
+            
+            // Ambient glow based on emotion
+            ctx.save();
+            ctx.globalAlpha = 0.3 * intensity;
+            const glowGrad = ctx.createRadialGradient(cx, cy * 0.9, 0, cx, cy * 0.9, h * 0.5);
+            glowGrad.addColorStop(0, primaryColor);
+            glowGrad.addColorStop(1, 'transparent');
+            ctx.fillStyle = glowGrad;
+            ctx.fillRect(0, 0, w, h);
+            ctx.restore();
+            
+            // Scale factor
+            const scale = Math.min(w, h) / 400;
+            
+            // Face oval
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(scale, scale);
+            
+            // Face outline with glow
+            ctx.shadowColor = primaryColor;
+            ctx.shadowBlur = 20 * intensity;
+            ctx.strokeStyle = primaryColor;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(0, 10, 90, 110, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+            
+            // Subtle face mesh points (like detection visualization)
+            ctx.fillStyle = secondaryColor + '40';
+            const meshPoints = 30;
+            for (let i = 0; i < meshPoints; i++) {
+                const angle = (i / meshPoints) * Math.PI * 2 + time * 0.2;
+                const radiusX = 85 + Math.sin(angle * 3 + time) * 5;
+                const radiusY = 105 + Math.cos(angle * 2 + time) * 5;
+                const px = Math.cos(angle) * radiusX;
+                const py = Math.sin(angle) * radiusY + 10;
+                ctx.beginPath();
+                ctx.arc(px, py, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            // ─── EYEBROWS ───
+            const eyebrowY = -45 + expression.eyebrowRaise * 15 * intensity;
+            const furrowOffset = expression.eyebrowFurrow * 10 * intensity;
+            
+            ctx.strokeStyle = primaryColor;
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            
+            // Left eyebrow
+            ctx.beginPath();
+            ctx.moveTo(-55, eyebrowY + furrowOffset);
+            ctx.quadraticCurveTo(-35, eyebrowY - 8 + expression.eyebrowRaise * 10 * intensity, -15, eyebrowY + furrowOffset * 0.5);
+            ctx.stroke();
+            
+            // Right eyebrow
+            ctx.beginPath();
+            ctx.moveTo(55, eyebrowY + furrowOffset);
+            ctx.quadraticCurveTo(35, eyebrowY - 8 + expression.eyebrowRaise * 10 * intensity, 15, eyebrowY + furrowOffset * 0.5);
+            ctx.stroke();
+            
+            // ─── EYES ───
+            const eyeY = -20;
+            const eyeOpenness = expression.eyeOpenness * intensity + (1 - intensity);
+            const eyeHeight = 12 * eyeOpenness;
+            
+            // Eye glow
+            ctx.shadowColor = primaryColor;
+            ctx.shadowBlur = 15 * intensity;
+            
+            // Left eye
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.ellipse(-35, eyeY, 18, eyeHeight, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Left iris
+            ctx.fillStyle = primaryColor;
+            ctx.beginPath();
+            ctx.arc(-35, eyeY, 8, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Left pupil
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(-35, eyeY, 4, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Left eye highlight
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(-32, eyeY - 3, 2, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Right eye
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.ellipse(35, eyeY, 18, eyeHeight, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Right iris
+            ctx.fillStyle = primaryColor;
+            ctx.beginPath();
+            ctx.arc(35, eyeY, 8, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Right pupil
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(35, eyeY, 4, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Right eye highlight
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(38, eyeY - 3, 2, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.shadowBlur = 0;
+            
+            // ─── NOSE ───
+            ctx.strokeStyle = primaryColor + '60';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, -5);
+            ctx.lineTo(-8, 25);
+            ctx.lineTo(0, 30);
+            ctx.lineTo(8, 25);
+            ctx.stroke();
+            
+            // ─── MOUTH ───
+            const mouthY = 55;
+            const smileAmount = expression.mouthSmile * intensity;
+            const mouthOpenAmount = expression.mouthOpen * 20 * intensity;
+            
+            // Contempt asymmetry
+            const asymmetry = emotion === 'contempt' ? 8 * intensity : 0;
+            
+            ctx.strokeStyle = primaryColor;
+            ctx.fillStyle = emotion === 'joy' || emotion === 'surprise' ? primaryColor + '40' : 'transparent';
+            ctx.lineWidth = 3;
+            
+            ctx.beginPath();
+            ctx.moveTo(-35, mouthY - asymmetry);
+            ctx.quadraticCurveTo(
+                -15, mouthY + smileAmount * 25 + mouthOpenAmount,
+                0, mouthY + smileAmount * 20 + mouthOpenAmount
+            );
+            ctx.quadraticCurveTo(
+                15, mouthY + smileAmount * 25 + mouthOpenAmount,
+                35, mouthY + asymmetry
+            );
+            
+            if (mouthOpenAmount > 5) {
+                // Close the mouth shape for open mouth
+                ctx.quadraticCurveTo(15, mouthY + smileAmount * 15, 0, mouthY + smileAmount * 10);
+                ctx.quadraticCurveTo(-15, mouthY + smileAmount * 15, -35, mouthY - asymmetry);
+                ctx.fill();
+            }
+            ctx.stroke();
+            
+            // ─── CHEEK INDICATORS ───
+            if (expression.cheekRaise > 0) {
+                ctx.fillStyle = primaryColor + '30';
+                ctx.beginPath();
+                ctx.ellipse(-50, 15, 15, 8, -0.3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(50, 15, 15, 8, 0.3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            ctx.restore();
+            
+            // ─── DETECTION POINTS OVERLAY ───
+            drawDetectionPoints(ctx, w, h, emotion, intensity, time);
+            
+            // ─── EMOTION LABEL ───
+            ctx.fillStyle = primaryColor;
+            ctx.font = `bold ${12 * scale}px 'Space Mono', monospace`;
+            ctx.textAlign = 'center';
+            ctx.fillText(`DETECTING: ${emotion.toUpperCase()}`, cx, h - 15);
+            
+            // Confidence bar
+            const barWidth = 100 * scale;
+            const barHeight = 4;
+            const barX = cx - barWidth / 2;
+            const barY = h - 30;
+            
+            ctx.fillStyle = '#333';
+            ctx.fillRect(barX, barY, barWidth, barHeight);
+            ctx.fillStyle = primaryColor;
+            ctx.fillRect(barX, barY, barWidth * intensity, barHeight);
+        }
+        
+        function drawDetectionPoints(ctx, w, h, emotion, intensity, time) {
+            const colors = palettes[state.settings.palette][emotion];
+            const color = colors[0];
+            
+            // Floating detection points around face
+            ctx.fillStyle = color;
+            const pointCount = 20;
+            
+            for (let i = 0; i < pointCount; i++) {
+                const angle = (i / pointCount) * Math.PI * 2 + time * 0.5;
+                const radius = 80 + Math.sin(time * 2 + i) * 20;
+                const x = w/2 + Math.cos(angle) * radius;
+                const y = h/2 + Math.sin(angle) * radius * 1.2;
+                const size = 2 + Math.sin(time * 3 + i * 0.5) * 1;
+                
+                ctx.globalAlpha = 0.3 + Math.sin(time * 2 + i) * 0.2;
+                ctx.beginPath();
+                ctx.arc(x, y, size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            ctx.globalAlpha = 1;
+            
+            // Connection lines between some points
+            ctx.strokeStyle = color + '20';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < pointCount; i += 3) {
+                const angle1 = (i / pointCount) * Math.PI * 2 + time * 0.5;
+                const angle2 = ((i + 5) / pointCount) * Math.PI * 2 + time * 0.5;
+                const r1 = 80 + Math.sin(time * 2 + i) * 20;
+                const r2 = 80 + Math.sin(time * 2 + i + 5) * 20;
+                
+                ctx.beginPath();
+                ctx.moveTo(w/2 + Math.cos(angle1) * r1, h/2 + Math.sin(angle1) * r1 * 1.2);
+                ctx.lineTo(w/2 + Math.cos(angle2) * r2, h/2 + Math.sin(angle2) * r2 * 1.2);
+                ctx.stroke();
+            }
+        }
+        
+        // ═══════════════════════════════════════════════════════════════
+        // AUDIO SYNTHESIS
+        // ═══════════════════════════════════════════════════════════════
+        
+        function initAudio() {
+            if (!state.audioContext) {
+                state.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+        
+        function playEmotionSound(emotion, intensity) {
+            if (state.settings.sound === 'silent' || !state.soundEnabled) return;
+            
+            initAudio();
+            
+            state.oscillators.forEach(osc => {
+                try { osc.stop(); osc.disconnect(); } catch (e) {}
+            });
+            state.oscillators = [];
+            
+            const ctx = state.audioContext;
+            const now = ctx.currentTime;
+            
+            const frequencies = {
+                joy: [523.25, 659.25, 783.99],
+                sadness: [220, 261.63, 311.13],
+                surprise: [440, 554.37, 659.25],
+                anger: [110, 138.59, 164.81],
+                fear: [185, 233.08, 277.18],
+                disgust: [130.81, 155.56, 185],
+                neutral: [261.63, 329.63, 392],
+                contempt: [196, 246.94, 293.66],
+                peace: [293.66, 369.99, 440]
+            };
+            
+            const freqs = frequencies[emotion] || frequencies.neutral;
+            
+            if (state.settings.sound === 'ambient') {
+                freqs.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    
+                    gain.gain.setValueAtTime(0, now);
+                    gain.gain.linearRampToValueAtTime(0.05 * intensity, now + 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 2);
+                    
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    
+                    osc.start(now);
+                    osc.stop(now + 2);
+                    
+                    state.oscillators.push(osc);
+                });
+            } else if (state.settings.sound === 'musical') {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freqs[0], now);
+                
+                gain.gain.setValueAtTime(0.15 * intensity, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 1);
+                
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                
+                osc.start(now);
+                osc.stop(now + 1);
+                
+                state.oscillators.push(osc);
+            } else if (state.settings.sound === 'nature') {
+                const bufferSize = ctx.sampleRate * 0.5;
+                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * 0.1;
+                }
+                
+                const noise = ctx.createBufferSource();
+                const filter = ctx.createBiquadFilter();
+                const gain = ctx.createGain();
+                
+                noise.buffer = buffer;
+                filter.type = 'lowpass';
+                filter.frequency.value = 500 + (intensity * 1000);
+                
+                gain.gain.setValueAtTime(0, now);
+                gain.gain.linearRampToValueAtTime(0.1 * intensity, now + 0.1);
+                gain.gain.linearRampToValueAtTime(0, now + 0.5);
+                
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+                
+                noise.start(now);
+                noise.stop(now + 0.5);
+            }
+        }
+        
+        // ═══════════════════════════════════════════════════════════════
+        // ART CANVAS - PARTICLE SYSTEM & VISUALIZATIONS
+        // ═══════════════════════════════════════════════════════════════
+        
+        class Particle {
+            constructor(canvas, colors) {
+                this.canvas = canvas;
+                this.reset(colors);
+            }
+            
+            reset(colors) {
+                this.x = Math.random() * this.canvas.width;
+                this.y = Math.random() * this.canvas.height;
+                this.size = Math.random() * 4 + 1;
+                this.speedX = (Math.random() - 0.5) * 2;
+                this.speedY = (Math.random() - 0.5) * 2;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.alpha = Math.random() * 0.5 + 0.5;
+                this.life = 1;
+                this.decay = Math.random() * 0.01 + 0.005;
+            }
+            
+            update(emotion, intensity) {
+                const emotionSpeed = {
+                    joy: 1.5, sadness: 0.3, surprise: 2, anger: 2.5,
+                    fear: 1.8, disgust: 0.5, neutral: 0.8, contempt: 0.6, peace: 0.4
+                };
+                
+                const speed = emotionSpeed[emotion] || 1;
+                
+                this.x += this.speedX * speed * intensity;
+                this.y += this.speedY * speed * intensity;
+                this.life -= this.decay;
+                
+                if (this.x < 0) this.x = this.canvas.width;
+                if (this.x > this.canvas.width) this.x = 0;
+                if (this.y < 0) this.y = this.canvas.height;
+                if (this.y > this.canvas.height) this.y = 0;
+            }
+            
+            draw(ctx) {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                const alpha = Math.floor(this.life * this.alpha * 255).toString(16).padStart(2, '0');
+                ctx.fillStyle = this.color + alpha;
+                ctx.fill();
+            }
+        }
+        
+        function initArtCanvas() {
+            const canvas = document.getElementById('artCanvas');
+            const container = canvas.parentElement;
+            
+            function resize() {
+                canvas.width = container.clientWidth;
+                canvas.height = container.clientHeight;
+            }
+            
+            resize();
+            window.addEventListener('resize', resize);
+            
+            const colors = palettes[state.settings.palette].neutral;
+            state.particles = [];
+            for (let i = 0; i < 150; i++) {
+                state.particles.push(new Particle(canvas, colors));
+            }
+            
+            return canvas;
+        }
+        
+        function initFaceCanvas() {
+            const canvas = document.getElementById('simFaceCanvas');
+            const container = document.getElementById('cameraContainer');
+            
+            function resize() {
+                canvas.width = container.clientWidth;
+                canvas.height = container.clientHeight;
+            }
+            
+            resize();
+            window.addEventListener('resize', resize);
+            
+            return canvas;
+        }
+        
+        function drawArt(canvas, emotion, intensity) {
+            const ctx = canvas.getContext('2d');
+            const colors = palettes[state.settings.palette][emotion] || palettes[state.settings.palette].neutral;
+            
+            // Background with trail effect
+            ctx.fillStyle = 'rgba(10, 10, 15, 0.08)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Add ambient glow
+            const glowGrad = ctx.createRadialGradient(
+                canvas.width / 2, canvas.height / 2, 0,
+                canvas.width / 2, canvas.height / 2, canvas.height * 0.6
+            );
+            glowGrad.addColorStop(0, colors[0] + '10');
+            glowGrad.addColorStop(1, 'transparent');
+            ctx.fillStyle = glowGrad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            if (state.settings.output === 'particles') {
+                state.particles.forEach(p => {
+                    if (p.life <= 0) p.reset(colors);
+                    p.update(emotion, intensity);
+                    p.draw(ctx);
+                });
+                
+                // Connect particles
+                ctx.strokeStyle = colors[0] + '15';
+                ctx.lineWidth = 0.5;
+                for (let i = 0; i < state.particles.length; i++) {
+                    for (let j = i + 1; j < state.particles.length; j++) {
+                        const dx = state.particles[i].x - state.particles[j].x;
+                        const dy = state.particles[i].y - state.particles[j].y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < 100) {
+                            ctx.beginPath();
+                            ctx.moveTo(state.particles[i].x, state.particles[i].y);
+                            ctx.lineTo(state.particles[j].x, state.particles[j].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+            } else if (state.settings.output === 'waves') {
+                const time = Date.now() / 1000;
+                const waveCount = 6;
+                
+                for (let w = 0; w < waveCount; w++) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = colors[w % colors.length] + '80';
+                    ctx.lineWidth = 2 + intensity * 3;
+                    
+                    for (let x = 0; x < canvas.width; x += 3) {
+                        const y = canvas.height / 2 + 
+                            Math.sin((x / 80) + time * (1 + w * 0.3) + w) * (40 + intensity * 120) +
+                            Math.sin((x / 40) + time * 0.7 + w * 0.5) * 25;
+                        
+                        if (x === 0) ctx.moveTo(x, y + (w - waveCount/2) * 35);
+                        else ctx.lineTo(x, y + (w - waveCount/2) * 35);
+                    }
+                    ctx.stroke();
+                }
+            } else if (state.settings.output === 'geometric') {
+                const time = Date.now() / 1000;
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                
+                for (let i = 0; i < 10; i++) {
+                    const angle = (i / 10) * Math.PI * 2 + time * 0.3;
+                    const radius = 80 + intensity * 180 + Math.sin(time * 1.5 + i) * 40;
+                    
+                    ctx.beginPath();
+                    ctx.strokeStyle = colors[i % colors.length];
+                    ctx.lineWidth = 2;
+                    
+                    const sides = 3 + Math.floor(intensity * 5);
+                    for (let s = 0; s <= sides; s++) {
+                        const a = angle + (s / sides) * Math.PI * 2;
+                        const x = centerX + Math.cos(a) * radius;
+                        const y = centerY + Math.sin(a) * radius;
+                        if (s === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.closePath();
+                    ctx.stroke();
+                }
+            } else if (state.settings.output === 'organic') {
+                const time = Date.now() / 1000;
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                
+                for (let b = 0; b < 4; b++) {
+                    ctx.beginPath();
+                    ctx.fillStyle = colors[b % colors.length] + '25';
+                    
+                    const baseRadius = 60 + b * 50 + intensity * 100;
+                    const points = 60;
+                    
+                    for (let i = 0; i <= points; i++) {
+                        const angle = (i / points) * Math.PI * 2;
+                        const noise = Math.sin(angle * 4 + time + b) * 35 +
+                                     Math.sin(angle * 6 - time * 0.8 + b * 0.5) * 25 +
+                                     Math.sin(angle * 2 + time * 1.2) * 15;
+                        const r = baseRadius + noise * intensity;
+                        const x = centerX + Math.cos(angle) * r;
+                        const y = centerY + Math.sin(angle) * r;
+                        
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+        }
+        
+        let lastWordTime = 0;
+        
+        function updateWord(emotion, intensity) {
+            if (state.settings.word === 'none') {
+                document.getElementById('artWord').classList.remove('visible');
+                return;
+            }
+            
+            const now = Date.now();
+            if (now - lastWordTime < 3500) return;
+            lastWordTime = now;
+            
+            const words = emotionWords[state.settings.word];
+            if (!words || !words[emotion]) return;
+            
+            const wordList = words[emotion];
+            const word = wordList[Math.floor(Math.random() * wordList.length)];
+            const colors = palettes[state.settings.palette][emotion];
+            
+            const wordEl = document.getElementById('artWord');
+            wordEl.textContent = word;
+            wordEl.style.color = colors[0];
+            wordEl.classList.add('visible');
+            
+            setTimeout(() => {
+                wordEl.classList.remove('visible');
+            }, 2500);
+        }
+        
+        // ═══════════════════════════════════════════════════════════════
+        // EMOTION CONTROL
+        // ═══════════════════════════════════════════════════════════════
+        
+        function setEmotion(emotion) {
+            state.targetEmotion = emotion;
+            targetExpression = { ...faceExpressions[emotion] };
+            
+            // Update button states
+            document.querySelectorAll('.emotion-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.emotion === emotion);
+            });
+            
+            // Play sound
+            playEmotionSound(emotion, state.emotionIntensity);
+        }
+        
+        function setIntensity(value) {
+            state.targetIntensity = value / 100;
+            updateIntensityBars(state.targetIntensity);
+        }
+        
+        function updateIntensityBars(intensity) {
+            const bars = document.querySelectorAll('.intensity-bar');
+            const activeBars = Math.ceil(intensity * 5);
+            bars.forEach((bar, i) => {
+                bar.classList.toggle('active', i < activeBars);
+            });
+        }
+        
+        // ═══════════════════════════════════════════════════════════════
+        // CONTROLS
+        // ═══════════════════════════════════════════════════════════════
+        
+        function togglePause() {
+            state.isPaused = !state.isPaused;
+            const btn = document.getElementById('pauseBtn');
+            btn.innerHTML = state.isPaused ? '<span>▶</span> Resume' : '<span>⏸</span> Pause';
+            btn.classList.toggle('active', state.isPaused);
+        }
+        
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            const btn = document.getElementById('soundToggle');
+            btn.innerHTML = state.soundEnabled ? '<span>🔊</span> Sound' : '<span>🔇</span> Muted';
+            btn.classList.toggle('active', !state.soundEnabled);
+        }
+        
+        let autoInterval = null;
+        const allEmotions = ['joy', 'sadness', 'surprise', 'anger', 'fear', 'peace', 'contempt', 'disgust', 'neutral'];
+        let autoIndex = 0;
+        
+        function toggleAuto() {
+            state.autoMode = !state.autoMode;
+            const btn = document.getElementById('autoBtn');
+            btn.classList.toggle('active', state.autoMode);
+            
+            if (state.autoMode) {
+                autoInterval = setInterval(() => {
+                    autoIndex = (autoIndex + 1) % allEmotions.length;
+                    setEmotion(allEmotions[autoIndex]);
+                }, 4000);
+            } else {
+                clearInterval(autoInterval);
+            }
+        }
+        
+        function captureSnapshot() {
+            const artCanvas = document.getElementById('artCanvas');
+            const faceCanvas = document.getElementById('simFaceCanvas');
+            
+            // Create combined canvas
+            const combined = document.createElement('canvas');
+            combined.width = artCanvas.width + faceCanvas.width;
+            combined.height = Math.max(artCanvas.height, faceCanvas.height);
+            const ctx = combined.getContext('2d');
+            
+            ctx.fillStyle = '#0a0a0f';
+            ctx.fillRect(0, 0, combined.width, combined.height);
+            ctx.drawImage(faceCanvas, 0, 0);
+            ctx.drawImage(artCanvas, faceCanvas.width, 0);
+            
+            const dataUrl = combined.toDataURL('image/png');
+            const link = document.createElement('a');
+            link.download = `artreflect-${state.currentEmotion}-${Date.now()}.png`;
+            link.href = dataUrl;
+            link.click();
+        }
+        
+        // ═══════════════════════════════════════════════════════════════
+        // MAIN RENDER LOOP
+        // ═══════════════════════════════════════════════════════════════
+        
+        let lastSoundTime = 0;
+        
+        function mainLoop(faceCanvas, artCanvas) {
+            if (!state.isRunning) return;
+            
+            if (!state.isPaused) {
+                // Smooth transition between emotions
+                const lerpFactor = 0.08;
+                
+                // Interpolate expression values
+                for (let key in targetExpression) {
+                    currentExpression[key] += (targetExpression[key] - currentExpression[key]) * lerpFactor;
+                }
+                
+                // Interpolate intensity
+                state.emotionIntensity += (state.targetIntensity - state.emotionIntensity) * lerpFactor;
+                
+                // Update current emotion when transition is mostly complete
+                if (state.currentEmotion !== state.targetEmotion) {
+                    const diff = Math.abs(currentExpression.mouthSmile - targetExpression.mouthSmile);
+                    if (diff < 0.1) {
+                        state.currentEmotion = state.targetEmotion;
+                        document.getElementById('currentEmotion').textContent = 
+                            state.currentEmotion.charAt(0).toUpperCase() + state.currentEmotion.slice(1);
+                    }
+                }
+                
+                // Draw face
+                drawSimulatedFace(faceCanvas, currentExpression, state.currentEmotion, state.emotionIntensity);
+                
+                // Draw art
+                drawArt(artCanvas, state.currentEmotion, state.emotionIntensity);
+                
+                // Update word periodically
+                updateWord(state.currentEmotion, state.emotionIntensity);
+                
+                // Play ambient sound periodically
+                const now = Date.now();
+                if (now - lastSoundTime > 5000) {
+                    playEmotionSound(state.currentEmotion, state.emotionIntensity * 0.5);
+                    lastSoundTime = now;
+                }
+            }
+            
+            requestAnimationFrame(() => mainLoop(faceCanvas, artCanvas));
+        }
+        
+        // ═══════════════════════════════════════════════════════════════
+        // STARTUP
+        // ═══════════════════════════════════════════════════════════════
+        
+        function startExperience() {
+            const loading = document.getElementById('loadingOverlay');
+            loading.classList.remove('hidden');
+            document.querySelector('.loading-text').textContent = 'Initializing emotion detection...';
+            
+            setTimeout(() => {
+                const faceCanvas = initFaceCanvas();
+                const artCanvas = initArtCanvas();
+                
+                navigateTo('experience');
+                
+                state.isRunning = true;
+                state.currentEmotion = 'joy';
+                state.targetEmotion = 'joy';
+                currentExpression = { ...faceExpressions.joy };
+                targetExpression = { ...faceExpressions.joy };
+                
+                mainLoop(faceCanvas, artCanvas);
+                
+                loading.classList.add('hidden');
+                
+                // Play initial sound
+                setTimeout(() => playEmotionSound('joy', 0.7), 500);
+            }, 1000);
+        }
+        
+        // Hide loading on start
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                document.getElementById('loadingOverlay').classList.add('hidden');
+            }, 800);
+        });
+    </script>
+</body>
+</html>
